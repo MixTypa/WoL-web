@@ -1,95 +1,132 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WoL — Wake on LAN</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4fc3f7">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    /* ─── CSS Variables / Themes ─────────────────── */
+    :root {
+      --bg-primary: #0f1923;
+      --bg-secondary: #1a2733;
+      --bg-tertiary: #243442;
+      --border: #263238;
+      --border-hover: #4fc3f7;
+      --text-primary: #e0e0e0;
+      --text-secondary: #78909c;
+      --text-muted: #546e7a;
+      --accent: #4fc3f7;
+      --accent-hover: #81d4fa;
+      --success: #66bb6a;
+      --danger: #ef5350;
+      --warning: #ffa726;
+      --online: #66bb6a;
+      --offline: #ef5350;
+      --unknown: #78909c;
+      --shadow: rgba(0,0,0,0.3);
     }
+
+    [data-theme="light"] {
+      --bg-primary: #f5f7fa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e8edf2;
+      --border: #d1d9e0;
+      --border-hover: #1976d2;
+      --text-primary: #1a2733;
+      --text-secondary: #546e7a;
+      --text-muted: #90a4ae;
+      --accent: #1976d2;
+      --accent-hover: #1565c0;
+      --success: #2e7d32;
+      --danger: #c62828;
+      --warning: #e65100;
+      --online: #2e7d32;
+      --offline: #c62828;
+      --unknown: #90a4ae;
+      --shadow: rgba(0,0,0,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f1923;
-      color: #e0e0e0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
       min-height: 100vh;
       padding: 20px;
+      transition: background 0.3s, color 0.3s;
     }
 
-    .container {
-      max-width: 700px;
-      margin: 0 auto;
-    }
+    .container { max-width: 760px; margin: 0 auto; }
 
+    /* ─── Header ─────────────────────────────────── */
     header {
-      text-align: center;
-      margin-bottom: 40px;
-      padding-top: 20px;
-    }
-
-    header h1 {
-      font-size: 2rem;
-      color: #4fc3f7;
-      margin-bottom: 8px;
-    }
-
-    header p {
-      color: #78909c;
-      font-size: 0.95rem;
-    }
-
-    /* Computer Cards */
-    .computers-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-bottom: 30px;
-    }
-
-    .computer-card {
-      background: #1a2733;
-      border: 1px solid #263238;
-      border-radius: 12px;
-      padding: 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: border-color 0.2s;
+      margin-bottom: 30px;
+      padding: 20px 0;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    .computer-card:hover {
-      border-color: #4fc3f7;
+    .header-left h1 {
+      font-size: 1.8rem;
+      color: var(--accent);
     }
 
-    .computer-info {
-      flex: 1;
+    .header-left p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 4px;
     }
 
-    .computer-name {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #ffffff;
-      margin-bottom: 4px;
-    }
-
-    .computer-mac {
-      font-size: 0.85rem;
-      color: #78909c;
-      font-family: 'Courier New', monospace;
-    }
-
-    .computer-actions {
+    .header-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
     }
 
-    .btn-wake {
-      background: #4fc3f7;
-      color: #0f1923;
+    .btn-icon {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-icon.active {
+      background: var(--accent);
+      color: var(--bg-primary);
+      border-color: var(--accent);
+    }
+
+    /* ─── Toolbar ────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-wake-all {
+      background: var(--accent);
+      color: var(--bg-primary);
       border: none;
       padding: 10px 20px;
       border-radius: 8px;
@@ -99,47 +136,174 @@
       transition: all 0.2s;
     }
 
-    .btn-wake:hover {
-      background: #81d4fa;
-      transform: scale(1.05);
-    }
+    .btn-wake-all:hover { background: var(--accent-hover); }
 
-    .btn-wake:active {
-      transform: scale(0.98);
-    }
-
-    .btn-wake.sending {
-      background: #ffa726;
-      pointer-events: none;
-    }
-
-    .btn-delete {
-      background: transparent;
-      color: #ef5350;
-      border: 1px solid #ef5350;
-      padding: 8px 12px;
+    .btn-refresh {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: all 0.2s;
     }
 
-    .btn-delete:hover {
-      background: #ef5350;
-      color: #fff;
+    .btn-refresh:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── Tabs ───────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 4px;
+      border: 1px solid var(--border);
     }
 
-    /* Add Form */
-    .add-section {
-      background: #1a2733;
-      border: 1px solid #263238;
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+    }
+
+    .tab:hover { color: var(--text-primary); }
+
+    .tab.active {
+      background: var(--accent);
+      color: var(--bg-primary);
+      font-weight: 600;
+    }
+
+    /* ─── Computer Cards ─────────────────────────── */
+    .computers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .computer-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      gap: 12px;
+    }
+
+    .computer-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .computer-info { flex: 1; min-width: 0; }
+
+    .computer-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .computer-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: 'Courier New', monospace;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.online { background: var(--online); box-shadow: 0 0 6px var(--online); }
+    .status-dot.offline { background: var(--offline); }
+    .status-dot.unknown { background: var(--unknown); }
+
+    .status-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .computer-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-wake {
+      background: var(--accent);
+      color: var(--bg-primary);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-wake:hover { background: var(--accent-hover); transform: scale(1.03); }
+    .btn-wake:active { transform: scale(0.97); }
+    .btn-wake.sending { background: var(--warning); pointer-events: none; }
+
+    .btn-edit, .btn-delete {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .btn-edit:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-delete { color: var(--danger); border-color: transparent; }
+    .btn-delete:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* ─── Empty State ────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+    /* ─── Add / Edit Form ────────────────────────── */
+    .form-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 24px;
     }
 
-    .add-section h2 {
-      font-size: 1.1rem;
-      color: #4fc3f7;
+    .form-section h2 {
+      font-size: 1rem;
+      color: var(--accent);
       margin-bottom: 16px;
     }
 
@@ -152,13 +316,13 @@
 
     .form-group {
       flex: 1;
-      min-width: 150px;
+      min-width: 140px;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.8rem;
-      color: #78909c;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
       margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -167,31 +331,29 @@
     .form-group input {
       width: 100%;
       padding: 10px 14px;
-      background: #0f1923;
-      border: 1px solid #37474f;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      color: #e0e0e0;
-      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-size: 0.9rem;
       font-family: 'Courier New', monospace;
       transition: border-color 0.2s;
     }
 
     .form-group input:focus {
       outline: none;
-      border-color: #4fc3f7;
+      border-color: var(--accent);
     }
 
-    .form-group input::placeholder {
-      color: #455a64;
-    }
+    .form-group input::placeholder { color: var(--text-muted); }
 
     .btn-add {
-      background: #26a69a;
+      background: var(--success);
       color: #fff;
       border: none;
       padding: 12px 24px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -199,154 +361,440 @@
       margin-top: 4px;
     }
 
-    .btn-add:hover {
-      background: #2bbbad;
+    .btn-add:hover { opacity: 0.9; }
+
+    /* ─── Modal ──────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
     }
 
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #546e7a;
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px var(--shadow);
     }
 
-    .empty-state .icon {
-      font-size: 3rem;
-      margin-bottom: 12px;
+    .modal h2 {
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-size: 1.1rem;
     }
 
-    /* Toast notification */
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--accent);
+      color: var(--bg-primary);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover { background: var(--accent-hover); }
+
+    .btn-cancel {
+      flex: 1;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover { border-color: var(--text-secondary); }
+
+    /* ─── Logs ───────────────────────────────────── */
+    .logs-section {
+      display: none;
+    }
+
+    .logs-section.active { display: block; }
+
+    .logs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logs-header h2 {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .btn-clear-logs {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-clear-logs:hover { background: var(--danger); color: #fff; }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+
+    .log-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .log-content { flex: 1; }
+
+    .log-action {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .log-details {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* ─── Toast ──────────────────────────────────── */
     .toast {
       position: fixed;
       bottom: 30px;
       right: 30px;
-      background: #1a2733;
-      border: 1px solid #4fc3f7;
-      color: #e0e0e0;
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
       padding: 14px 22px;
       border-radius: 10px;
       font-size: 0.9rem;
       opacity: 0;
       transform: translateY(20px);
       transition: all 0.3s;
-      z-index: 1000;
+      z-index: 2000;
       max-width: 350px;
+      box-shadow: 0 8px 24px var(--shadow);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: var(--danger); }
+    .toast.success { border-color: var(--success); }
 
-    .toast.error {
-      border-color: #ef5350;
-    }
-
-    .toast.success {
-      border-color: #66bb6a;
+    /* ─── Responsive ─────────────────────────────── */
+    @media (max-width: 500px) {
+      .computer-card { flex-direction: column; align-items: flex-start; }
+      .computer-actions { width: 100%; justify-content: flex-end; }
+      header { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Header -->
     <header>
-      <h1>⚡ Wake on LAN</h1>
-      <p>Удалённое включение компьютеров в локальной сети</p>
+      <div class="header-left">
+        <h1>⚡ Wake on LAN</h1>
+        <p>Управление компьютерами в локальной сети</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="btnTheme" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+        <button class="btn-icon" id="btnLogs" onclick="showTab('logs')" title="Логи">📋</button>
+      </div>
     </header>
 
-    <div class="computers-list" id="computersList">
-      <!-- Computer cards will be rendered here -->
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tabDevices" onclick="showTab('devices')">🖥️ Устройства</button>
+      <button class="tab" id="tabLogs" onclick="showTab('logs')">📋 Логи</button>
     </div>
 
-    <div class="add-section">
-      <h2>➕ Добавить компьютер</h2>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Имя</label>
-          <input type="text" id="inputName" placeholder="Мой ПК">
-        </div>
-        <div class="form-group">
-          <label>MAC-адрес</label>
-          <input type="text" id="inputMac" placeholder="AA:BB:CC:DD:EE:FF">
-        </div>
+    <!-- Devices Tab -->
+    <div id="devicesTab">
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button class="btn-wake-all" onclick="wakeAll()">⚡ Включить все</button>
+        <button class="btn-refresh" onclick="refreshStatus()">🔄 Обновить статусы</button>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Broadcast IP (опционально)</label>
-          <input type="text" id="inputBroadcast" placeholder="255.255.255.255" value="255.255.255.255">
+
+      <!-- Computers List -->
+      <div class="computers-list" id="computersList"></div>
+
+      <!-- Add Form -->
+      <div class="form-section">
+        <h2>➕ Добавить компьютер</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Имя</label>
+            <input type="text" id="inputName" placeholder="Мой ПК">
+          </div>
+          <div class="form-group">
+            <label>MAC-адрес</label>
+            <input type="text" id="inputMac" placeholder="AA:BB:CC:DD:EE:FF">
+          </div>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>IP (для пинга)</label>
+            <input type="text" id="inputIp" placeholder="192.168.1.100">
+          </div>
+          <div class="form-group">
+            <label>Broadcast</label>
+            <input type="text" id="inputBroadcast" placeholder="255.255.255.255" value="255.255.255.255">
+          </div>
+        </div>
+        <button class="btn-add" onclick="addComputer()">Добавить</button>
       </div>
-      <button class="btn-add" onclick="addComputer()">Добавить</button>
+    </div>
+
+    <!-- Logs Tab -->
+    <div id="logsTab" class="logs-section">
+      <div class="logs-header">
+        <h2>📋 История действий</h2>
+        <button class="btn-clear-logs" onclick="clearLogs()">Очистить</button>
+      </div>
+      <div class="log-list" id="logList"></div>
     </div>
   </div>
 
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <h2>✏️ Редактировать компьютер</h2>
+      <input type="hidden" id="editId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Имя</label>
+          <input type="text" id="editName">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>MAC-адрес</label>
+          <input type="text" id="editMac">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>IP (для пинга)</label>
+          <input type="text" id="editIp">
+        </div>
+        <div class="form-group">
+          <label>Broadcast</label>
+          <input type="text" id="editBroadcast">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveEdit()">Сохранить</button>
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
   <script>
-    // Load computers on page load
-    document.addEventListener('DOMContentLoaded', loadComputers);
+    // ─── State ──────────────────────────────────────
+    let computers = [];
+    let statuses = {}; // { id: 'online' | 'offline' | null }
 
+    // ─── Init ───────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      loadComputers();
+      // Register SW
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
+      }
+      // Auto-refresh statuses every 30s
+      setInterval(refreshStatus, 30000);
+    });
+
+    // ─── Theme ──────────────────────────────────────
+    function loadTheme() {
+      const saved = localStorage.getItem('wol-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('btnTheme').textContent = saved === 'dark' ? '🌙' : '☀️';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('wol-theme', next);
+      document.getElementById('btnTheme').textContent = next === 'dark' ? '🌙' : '☀️';
+    }
+
+    // ─── Tabs ───────────────────────────────────────
+    function showTab(tab) {
+      const devicesTab = document.getElementById('devicesTab');
+      const logsTab = document.getElementById('logsTab');
+      const tabDevices = document.getElementById('tabDevices');
+      const tabLogs = document.getElementById('tabLogs');
+
+      if (tab === 'devices') {
+        devicesTab.style.display = 'block';
+        logsTab.classList.remove('active');
+        tabDevices.classList.add('active');
+        tabLogs.classList.remove('active');
+      } else {
+        devicesTab.style.display = 'none';
+        logsTab.classList.add('active');
+        tabDevices.classList.remove('active');
+        tabLogs.classList.add('active');
+        loadLogs();
+      }
+    }
+
+    // ─── Computers ──────────────────────────────────
     async function loadComputers() {
       try {
         const res = await fetch('/api/computers');
-        const computers = await res.json();
-        renderComputers(computers);
+        computers = await res.json();
+        renderComputers();
+        refreshStatus();
       } catch (err) {
         showToast('Ошибка загрузки: ' + err.message, 'error');
       }
     }
 
-    function renderComputers(computers) {
+    function renderComputers() {
       const list = document.getElementById('computersList');
-      
+
       if (computers.length === 0) {
         list.innerHTML = `
           <div class="empty-state">
             <div class="icon">🖥️</div>
             <p>Нет добавленных компьютеров.<br>Добавьте первый ПК ниже.</p>
-          </div>
-        `;
+          </div>`;
         return;
       }
 
-      list.innerHTML = computers.map(pc => `
-        <div class="computer-card" id="card-${pc.id}">
-          <div class="computer-info">
-            <div class="computer-name">${escapeHtml(pc.name)}</div>
-            <div class="computer-mac">${escapeHtml(pc.mac)}</div>
-          </div>
-          <div class="computer-actions">
-            <button class="btn-wake" onclick="wakeComputer('${pc.id}', this)">Включить</button>
-            <button class="btn-delete" onclick="deleteComputer('${pc.id}')">✕</button>
-          </div>
-        </div>
-      `).join('');
+      list.innerHTML = computers.map(pc => {
+        const status = statuses[pc.id];
+        const statusClass = status === true ? 'online' : status === false ? 'offline' : 'unknown';
+        const statusLabel = status === true ? 'В сети' : status === false ? 'Не в сети' : 'Нет IP';
+
+        return `
+          <div class="computer-card" id="card-${pc.id}">
+            <div class="computer-info">
+              <div class="computer-name">
+                <span class="status-dot ${statusClass}" title="${statusLabel}"></span>
+                ${escapeHtml(pc.name)}
+                <span class="status-text">${statusLabel}</span>
+              </div>
+              <div class="computer-meta">${escapeHtml(pc.mac)}${pc.ip ? ' · ' + escapeHtml(pc.ip) : ''}</div>
+            </div>
+            <div class="computer-actions">
+              <button class="btn-wake" onclick="wakeComputer('${pc.id}', this)">Включить</button>
+              <button class="btn-edit" onclick="openEdit('${pc.id}')">✏️</button>
+              <button class="btn-delete" onclick="deleteComputer('${pc.id}')">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/ping-all');
+        statuses = await res.json();
+        // Mark computers without IP as null
+        computers.forEach(pc => {
+          if (!pc.ip && statuses[pc.id] === undefined) {
+            statuses[pc.id] = null;
+          }
+        });
+        renderComputers();
+      } catch (err) {
+        // silent
+      }
     }
 
     async function wakeComputer(id, btn) {
-      btn.textContent = 'Отправка...';
+      btn.textContent = '...';
       btn.classList.add('sending');
 
       try {
         const res = await fetch(`/api/wake/${id}`, { method: 'POST' });
         const data = await res.json();
-
         if (data.success) {
           showToast(`✅ Magic packet отправлен!`, 'success');
         } else {
-          showToast(`❌ Ошибка: ${data.error}`, 'error');
+          showToast(`❌ ${data.error}`, 'error');
         }
       } catch (err) {
-        showToast(`❌ Ошибка: ${err.message}`, 'error');
+        showToast(`❌ ${err.message}`, 'error');
       }
 
       btn.textContent = 'Включить';
       btn.classList.remove('sending');
     }
 
+    async function wakeAll() {
+      if (computers.length === 0) {
+        showToast('Нет компьютеров для включения', 'error');
+        return;
+      }
+      if (!confirm(`Отправить magic packet на все ${computers.length} ПК?`)) return;
+
+      try {
+        const res = await fetch('/api/wake-all', { method: 'POST' });
+        const data = await res.json();
+        const ok = data.results.filter(r => r.success).length;
+        showToast(`✅ Отправлено: ${ok}/${data.results.length}`, 'success');
+      } catch (err) {
+        showToast(`❌ ${err.message}`, 'error');
+      }
+    }
+
     async function addComputer() {
       const name = document.getElementById('inputName').value.trim();
       const mac = document.getElementById('inputMac').value.trim();
+      const ip = document.getElementById('inputIp').value.trim();
       const broadcast = document.getElementById('inputBroadcast').value.trim();
 
       if (!name || !mac) {
@@ -358,54 +806,149 @@
         const res = await fetch('/api/computers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, mac, broadcast })
+          body: JSON.stringify({ name, mac, ip, broadcast })
         });
-
         const data = await res.json();
+        if (data.error) { showToast(`❌ ${data.error}`, 'error'); return; }
 
-        if (data.error) {
-          showToast(`❌ ${data.error}`, 'error');
-          return;
-        }
-
-        // Clear inputs
         document.getElementById('inputName').value = '';
         document.getElementById('inputMac').value = '';
+        document.getElementById('inputIp').value = '';
         document.getElementById('inputBroadcast').value = '255.255.255.255';
 
         showToast(`✅ ${name} добавлен`, 'success');
         loadComputers();
       } catch (err) {
-        showToast(`❌ Ошибка: ${err.message}`, 'error');
+        showToast(`❌ ${err.message}`, 'error');
       }
     }
 
     async function deleteComputer(id) {
-      if (!confirm('Удалить этот компьютер?')) return;
+      const pc = computers.find(c => c.id === id);
+      if (!confirm(`Удалить "${pc?.name}"?`)) return;
 
       try {
         await fetch(`/api/computers/${id}`, { method: 'DELETE' });
-        showToast('Компьютер удалён', 'success');
+        showToast('Удалено', 'success');
         loadComputers();
       } catch (err) {
-        showToast(`❌ Ошибка: ${err.message}`, 'error');
+        showToast(`❌ ${err.message}`, 'error');
       }
     }
 
+    // ─── Edit Modal ─────────────────────────────────
+    function openEdit(id) {
+      const pc = computers.find(c => c.id === id);
+      if (!pc) return;
+
+      document.getElementById('editId').value = id;
+      document.getElementById('editName').value = pc.name;
+      document.getElementById('editMac').value = pc.mac;
+      document.getElementById('editIp').value = pc.ip || '';
+      document.getElementById('editBroadcast').value = pc.broadcast || '255.255.255.255';
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    async function saveEdit() {
+      const id = document.getElementById('editId').value;
+      const name = document.getElementById('editName').value.trim();
+      const mac = document.getElementById('editMac').value.trim();
+      const ip = document.getElementById('editIp').value.trim();
+      const broadcast = document.getElementById('editBroadcast').value.trim();
+
+      if (!name || !mac) {
+        showToast('Имя и MAC обязательны', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/computers/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, mac, ip, broadcast })
+        });
+        const data = await res.json();
+        if (data.error) { showToast(`❌ ${data.error}`, 'error'); return; }
+
+        closeModal();
+        showToast('✅ Сохранено', 'success');
+        loadComputers();
+      } catch (err) {
+        showToast(`❌ ${err.message}`, 'error');
+      }
+    }
+
+    // Close modal on overlay click
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    // ─── Logs ───────────────────────────────────────
+    async function loadLogs() {
+      try {
+        const res = await fetch('/api/logs');
+        const logs = await res.json();
+        renderLogs(logs);
+      } catch (err) {
+        showToast('Ошибка загрузки логов', 'error');
+      }
+    }
+
+    function renderLogs(logs) {
+      const list = document.getElementById('logList');
+
+      if (logs.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>Логи пусты</p></div>';
+        return;
+      }
+
+      const icons = { wake: '⚡', add: '➕', edit: '✏️', delete: '🗑️', error: '❌' };
+      const labels = { wake: 'Включение', add: 'Добавлен', edit: 'Изменён', delete: 'Удалён', error: 'Ошибка' };
+
+      list.innerHTML = logs.map(log => `
+        <div class="log-entry">
+          <span class="log-icon">${icons[log.action] || '📌'}</span>
+          <div class="log-content">
+            <div class="log-action">${labels[log.action] || log.action}: ${escapeHtml(log.computerName)}</div>
+            <div class="log-details">${escapeHtml(log.details)}</div>
+          </div>
+          <span class="log-time">${formatTime(log.timestamp)}</span>
+        </div>
+      `).join('');
+    }
+
+    async function clearLogs() {
+      if (!confirm('Очистить все логи?')) return;
+      try {
+        await fetch('/api/logs', { method: 'DELETE' });
+        showToast('Логи очищены', 'success');
+        loadLogs();
+      } catch (err) {
+        showToast(`❌ ${err.message}`, 'error');
+      }
+    }
+
+    // ─── Utils ──────────────────────────────────────
     function showToast(message, type = '') {
       const toast = document.getElementById('toast');
       toast.textContent = message;
       toast.className = 'toast ' + type + ' show';
-      
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3000);
+      setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
   </script>
 </body>
